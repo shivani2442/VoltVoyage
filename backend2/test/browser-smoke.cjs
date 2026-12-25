@@ -1,4 +1,4 @@
-// Run with Playwright installed in the root test tooling (see docs/TESTING.md).
+// Run after npm ci and npx playwright install chromium (see docs/TESTING.md).
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE || '@playwright/test');
 const assert = require('node:assert/strict');
 const path = require('node:path');
@@ -12,7 +12,7 @@ const fs = require('node:fs');
   await page.getByText('Register here', { exact: true }).click();
   await page.getByPlaceholder('Enter your name').fill('Demo Driver');
   await page.getByPlaceholder('Enter your email').fill('browser-' + Date.now() + '@example.invalid');
-  await page.getByPlaceholder('Enter your password', { exact: true }).fill('Browser-test-only-42');
+  await page.getByPlaceholder('Password', { exact: true }).fill('Browser-test-only-42');
   await page.getByPlaceholder('Re-enter your password').fill('Browser-test-only-42');
   const email = await page.getByPlaceholder('Enter your email').inputValue();
   await page.getByText('Register', { exact: true }).click();
