@@ -1,0 +1,53 @@
+// Run with Playwright installed in the root test tooling (see docs/TESTING.md).
+const { chromium } = require(process.env.PLAYWRIGHT_MODULE || '@playwright/test');
+const assert = require('node:assert/strict');
+const path = require('node:path');
+const fs = require('node:fs');
+(async () => {
+  const browser = await chromium.launch({ headless: true, ...(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {}) });
+  const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.goto(process.env.CLIENT_URL || 'http://localhost:5173');
+  await page.getByText('Register here', { exact: true }).click();
+  await page.getByPlaceholder('Enter your name').fill('Demo Driver');
+  await page.getByPlaceholder('Enter your email').fill('browser-' + Date.now() + '@example.invalid');
+  await page.getByPlaceholder('Enter your password', { exact: true }).fill('Browser-test-only-42');
+  await page.getByPlaceholder('Re-enter your password').fill('Browser-test-only-42');
+  const email = await page.getByPlaceholder('Enter your email').inputValue();
+  await page.getByText('Register', { exact: true }).click();
+  await page.getByRole('heading', { name: 'Dashboard', exact: true }).waitFor();
+  await page.getByText('No vehicles yet.', { exact: false }).waitFor();
+  await page.getByRole('button', { name: 'Add vehicle' }).click();
+  for (const [label, value] of Object.entries({ 'Vehicle name': 'Demo EV', Model: 'Model One', Year: '2024',
+    'Current charge (%)': '80', 'Full-charge range (km)': '400', 'Remaining range (km)': '300', 'Charging connector': 'CCS' }))
+    await page.getByLabel(label, { exact: true }).fill(value);
+  await page.getByRole('button', { name: 'Add', exact: true }).click();
+  await page.getByRole('heading', { name: 'Your electric vehicles' }).waitFor();
+  await page.getByText('Demo EV Model One', { exact: true }).waitFor();
+  await page.reload();
+  await page.getByText('Demo EV Model One', { exact: true }).waitFor();
+  fs.mkdirSync(path.resolve(__dirname, '../../docs/images'), { recursive: true });
+  await page.screenshot({ path: path.resolve(__dirname, '../../docs/images/dashboard.png'), fullPage: true });
+  await page.getByText('Stations', { exact: true }).click();
+  await page.getByText('Maps are not configured.', { exact: false }).waitFor();
+  await page.getByText('Plan a Trip', { exact: true }).click();
+  await page.getByText('Maps are not configured.', { exact: false }).waitFor();
+  await page.getByText('Carbon Footprint', { exact: true }).first().click();
+  await page.getByText('Illustrative CO2 comparison', { exact: false }).waitFor();
+  await page.getByText('My Trip', { exact: true }).click();
+  await page.getByRole('heading', { name: 'Saved trips' }).waitFor();
+  await page.getByRole('button', { name: 'Log out', exact: true }).click();
+  await page.getByText('Sign In', { exact: true }).waitFor();
+  await page.getByPlaceholder('Enter your email').fill(email);
+  await page.getByPlaceholder('Enter your password').fill('wrong-password');
+  await page.getByText('Login', { exact: true }).click();
+  await page.getByText('Invalid credentials', { exact: true }).waitFor();
+  await page.getByPlaceholder('Enter your password').fill('Browser-test-only-42');
+  await page.getByText('Login', { exact: true }).click();
+  await page.getByRole('heading', { name: 'Dashboard', exact: true }).waitFor();
+  await page.getByText('Demo EV Model One', { exact: true }).waitFor();
+  assert.deepEqual(errors, []);
+  await browser.close();
+  console.log('PASS: register, add EV, reload session, vehicle persistence, map fallback, carbon demo, saved-trip status, logout, invalid login, valid login; no page errors.');
+})().catch(error => { console.error(error); process.exit(1); });

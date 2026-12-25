@@ -1,0 +1,31 @@
+{
+  "name": "voltvoyage-api",
+  "version": "1.0.0",
+  "private": true,
+  "description": "VoltVoyage EV planning prototype API",
+  "main": "index.js",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "start": "node index.js",
+    "dev": "node --watch index.js",
+    "test": "node --test test/*.test.js",
+    "test:server": "node test/serve.js",
+    "test:browser": "node test/browser-smoke.cjs"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.2",
+    "cors": "^2.8.5",
+    "dotenv": "^16.6.1",
+    "express": "^4.21.2",
+    "express-rate-limit": "^8.1.0",
+    "express-session": "^1.18.2",
+    "helmet": "^8.1.0",
+    "mysql2": "^3.15.3"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "supertest": "^7.1.4"
+  }
+}
