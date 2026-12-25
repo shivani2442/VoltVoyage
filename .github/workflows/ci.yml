@@ -34,6 +34,8 @@ jobs:
           MYSQL_ROOT_PASSWORD: ci-only-root-password
         ports:
           - 3306:3306
+        volumes:
+          - /tmp/voltvoyage-mysql:/var/run/mysqld
         options: >-
           --health-cmd="mysqladmin ping -h 127.0.0.1"
           --health-interval=5s
@@ -43,6 +45,7 @@ jobs:
       TEST_MYSQL: "1"
       DB_HOST: 127.0.0.1
       DB_PORT: 3306
+      DB_SOCKET_PATH: /tmp/voltvoyage-mysql/mysqld.sock
       DB_NAME: voltvoyage_test
       DB_USER: voltvoyage
       DB_PASSWORD: ci-only-password
@@ -61,7 +64,27 @@ jobs:
       - run: npm audit --audit-level=moderate
   containers:
     runs-on: ubuntu-latest
+    env:
+      MYSQL_PASSWORD: ci-compose-only-password
+      SESSION_SECRET: ci-compose-only-session-secret-at-least-32-characters
     steps:
       - uses: actions/checkout@v7
       - run: docker build -f backend2/Dockerfile -t voltvoyage-api:test .
       - run: docker build -f client/Dockerfile -t voltvoyage-client:test .
+      - run: docker compose up -d --build --wait --wait-timeout 180
+      - run: curl --fail http://localhost:5000/health
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: backend2/package-lock.json
+      - run: npm ci
+        working-directory: backend2
+      - run: npx playwright install --with-deps chromium
+        working-directory: backend2
+      - run: npm run test:browser
+        working-directory: backend2
+      - if: failure()
+        run: docker compose logs
+      - if: always()
+        run: docker compose down -v

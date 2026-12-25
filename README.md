@@ -54,7 +54,7 @@ cp .env.example .env
 node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
 ```
 
-Edit `backend2/.env`: set `DB_PASSWORD` and paste the generated random value into `SESSION_SECRET`. Adjust database host/user if needed. Then:
+Edit `backend2/.env`: set `DB_PASSWORD` and paste the generated random value into `SESSION_SECRET`. For a local MySQL installation, also set `DB_SOCKET_PATH` to its Unix socket path (run `mysql -Nse "SELECT @@socket"` with your administrator connection to find it). For TCP connections, configure a trusted CA with `DB_SSL_CA`, or a trusted server key file with `DB_SERVER_PUBLIC_KEY_PATH`; remote deployments should use verified TLS. Adjust database host/user if needed. Then:
 
 ```sh
 npm start
@@ -96,7 +96,7 @@ cp .env.example .env
 docker compose up --build
 ```
 
-Open `http://localhost:5173`. The API is on port 5000; MySQL uses an internal container network and a persistent volume. Stop with `docker compose down`; keep the volume to preserve your data. Browser key changes require rebuilding the client.
+Open `http://localhost:5173`. The API is on port 5000; MySQL uses a persistent data volume and a shared local Unix socket for API authentication. Stop with `docker compose down`; keep the volume to preserve your data. Browser key changes require rebuilding the client.
 
 Container execution still requires verification in an environment with a working Docker daemon.
 
@@ -114,7 +114,7 @@ npm audit
 
 The API suite runs against an in-memory SQLite fixture by default. Set `TEST_MYSQL=1` and configure a disposable MySQL database to test the actual MySQL schema and driver. **Never point the test suite at a database containing valuable data.**
 
-The GitHub Actions workflow is configured to check client lint/build, API tests against MySQL 8.4, dependency audits, and container builds. A workflow file alone does not establish that remote checks have passed; consult the repository's Actions page after publishing.
+The GitHub Actions workflow is configured to check client lint/build, API tests against MySQL 8.4, dependency audits, container builds, Compose startup, and browser smoke tests. A workflow file alone does not establish that remote checks have passed; consult the repository's Actions page after publishing.
 
 See [testing details](docs/TESTING.md), [API reference](docs/API.md), and [project review](docs/PROJECT_REVIEW.md).
 
