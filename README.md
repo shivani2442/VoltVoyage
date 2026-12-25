@@ -1,5 +1,7 @@
 # VoltVoyage
 
+[![CI](https://github.com/shivani2442/VoltVoyage/actions/workflows/ci.yml/badge.svg)](https://github.com/shivani2442/VoltVoyage/actions/workflows/ci.yml)
+
 An EV route planning prototype with vehicle profiles, charging station discovery, and driving directions.
 
 Built with **React, Vite, Express, and MySQL**. The application combines account and vehicle APIs with Google Maps integrations. This repository documents the implemented prototype and its remaining work.
@@ -34,6 +36,13 @@ The API checks sessions and resource ownership. Google Places requests use a ser
 ## Run locally
 
 Requirements: **Node.js 22.12+**, npm, and **MySQL 8.x**. Use a new development database; the app initializes its tables at startup.
+
+Clone the repository first:
+
+```sh
+git clone https://github.com/shivani2442/VoltVoyage.git
+cd VoltVoyage
+```
 
 ### 1. Create the database
 
@@ -98,7 +107,7 @@ docker compose up --build
 
 Open `http://localhost:5173`. The API is on port 5000; MySQL uses a persistent data volume and a shared local Unix socket for API authentication. Stop with `docker compose down`; keep the volume to preserve your data. Browser key changes require rebuilding the client.
 
-Container execution still requires verification in an environment with a working Docker daemon.
+Image builds, Compose startup, and browser workflows have been verified in GitHub Actions. Running locally requires a working Docker engine.
 
 ## Validation
 
@@ -114,7 +123,7 @@ npm audit
 
 The API suite runs against an in-memory SQLite fixture by default. Set `TEST_MYSQL=1` and configure a disposable MySQL database to test the actual MySQL schema and driver. **Never point the test suite at a database containing valuable data.**
 
-The GitHub Actions workflow is configured to check client lint/build, API tests against MySQL 8.4, dependency audits, container builds, Compose startup, and browser smoke tests. A workflow file alone does not establish that remote checks have passed; consult the repository's Actions page after publishing.
+The [verified CI run](https://github.com/shivani2442/VoltVoyage/actions/runs/51698940717) passed client lint/build, 18 API regression tests against MySQL 8.4, dependency audits, both container builds, Compose startup, health checks, and browser smoke tests. The workflow repeats these checks on pushes and pull requests.
 
 See [testing details](docs/TESTING.md), [API reference](docs/API.md), and [project review](docs/PROJECT_REVIEW.md).
 

@@ -40,10 +40,12 @@ npm run test:browser
 
 The script expects no Maps browser key. It checks registration, EV creation, session reload, vehicle persistence, configuration fallbacks, demo sections, logout, invalid login, and valid login. It also fails on uncaught page errors and captures a synthetic dashboard screenshot under docs/images.
 
-Standalone Playwright execution was blocked by the local sandbox. The same core workflows were verified manually through the connected browser with the volatile SQLite API. Neither validates live Google APIs.
+The [automated browser run](https://github.com/shivani2442/VoltVoyage/actions/runs/51698940717) passed against the containerized app with MySQL. The same core workflows were also verified manually using a volatile SQLite test API. Live Google APIs still require separate validation with configured credentials.
 
 ## Containers and CI
 
 `docker compose config --quiet` validates configuration after root .env values are filled. Use `docker compose up --build` for runtime validation.
 
-The CI workflow includes real MySQL tests and Docker image builds, but its first remote run remains pending publication. Successful image builds alone do not verify complete container startup or production deployment.
+The CI workflow runs real MySQL tests, Docker image builds, Compose startup and health checks, and browser smoke tests against the containerized app. It cleans up only its disposable CI volumes. This verifies a development stack; there is no automated production deployment.
+
+Verified CI run: [all checks passed](https://github.com/shivani2442/VoltVoyage/actions/runs/51698940717) for source commit `66f6bd0`.

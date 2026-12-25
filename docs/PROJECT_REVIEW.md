@@ -1,4 +1,4 @@
-# Project review
+# Implementation and validation notes
 
 ## Findings in the supplied archive
 
@@ -25,29 +25,6 @@
 
 The original archive contains exposed credentials. Removing them from this prepared copy does not revoke them or remove them from other copies. The owners should revoke the exposed Gmail app password, replace the database password if reused, and rotate/restrict the Google key. Do not republish the original ZIP or its uncleaned history. No credential was used for external API access or sending email during this review.
 
-## Resume alignment
-
-The resume describes VoltVoyage with Next.js, SQL, Docker, GitHub Actions, route feasibility, ML ranking, and automated deployment.
-
-| Claim | Evidence and accurate wording |
-| --- | --- |
-| Next.js | Not present. Use React/Vite and Express. |
-| SQL | Present; MySQL schema and parameterized API queries. |
-| Route feasibility | Original vehicle-range logic was not a reliable feasibility check. A simple range estimate was added during this cleanup; it is not an EV route optimization engine. |
-| ML ranking | No training code, dataset, model, inference endpoint, or evaluation found. Remove this claim. |
-| Docker | Not in the original ZIP. Dockerfiles and Compose were added during this cleanup; runtime verification remains pending. |
-| GitHub Actions | Not in the original ZIP. A CI workflow was added; remote execution remains pending publication. |
-| Automated deployment | Not implemented. CI checks and container builds must not be described as deployment. |
-
-Suggested resume entry based on the verified local core:
-
-**VoltVoyage — EV Route Planning Prototype | React, Vite, Node.js, Express, MySQL**
-
-- Built an EV planning prototype with account and vehicle APIs, Google Maps driving-direction integration, and charging-station discovery.
-- Added session-based authentication, resource ownership checks, input validation, and automated API regression tests; documented sample features and setup requirements.
-
-Once real MySQL, browser, and container CI results pass, the second bullet can mention verified CI and container builds. Do not add ML, Next.js, automated deployment, or performance metrics without corresponding code and evidence.
-
 ## Validation status
 
 - Original frontend build: failed on unresolved react-qr-code.
@@ -55,9 +32,9 @@ Once real MySQL, browser, and container CI results pass, the second bullet can m
 - Revised API regression suite: 18 tests passed against local in-memory SQLite SQL fixtures.
 - npm audit: zero known vulnerabilities in both installed dependency trees after updates.
 - Docker Compose configuration: parsed successfully.
-- Browser verification: registration, EV creation, session reload, saved vehicle display, no-key map fallbacks, sample carbon chart, saved-trip status, logout, invalid login, and valid login passed in the connected browser using a volatile SQLite test API. An automated Playwright script is included; standalone Chrome launch was blocked by the local sandbox.
-- Real MySQL execution and container runtime: pending; Docker Desktop could not start because its executable was missing.
+- Browser verification: registration, EV creation, session reload, saved vehicle display, no-key map fallbacks, sample carbon chart, saved-trip status, logout, invalid login, and valid login passed in the connected browser using a volatile SQLite test API. The automated Playwright workflow also passed against the containerized stack.
+- Real MySQL 8.4 regression tests, both Docker image builds, Compose startup and health checks, and browser smoke tests against the containerized application: passed in GitHub Actions.
 - Live Google Maps, Places, and Directions: not exercised with replacement credentials.
-- GitHub repositories created publicly; source upload and remote CI results pending.
+- Public project and profile repositories published; project pinned on the profile. [CI verification](https://github.com/shivani2442/VoltVoyage/actions/runs/51698940717) passed for source commit `66f6bd0`.
 
 No production-readiness, live booking, trained model, or deployment claim is made.
