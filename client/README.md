@@ -1,6 +1,6 @@
 # VoltVoyage client
 
-React/Vite frontend. See the [root README](../README.md) for setup, configuration, verified features, and limitations.
+React/Vite frontend. See the [root README](../README.md) for setup, configuration, and project features.
 
 ```sh
 npm ci
